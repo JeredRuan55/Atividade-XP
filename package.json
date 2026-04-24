@@ -1,0 +1,13 @@
+{
+  "name": "racha-contas-xp",
+  "version": "1.0.0",
+  "description": "Sistema de Racha Contas desenvolvido com práticas XP",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest",
+    "test:watch": "jest --watch"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}

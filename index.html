@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Racha Contas XP - Arquiteto Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#06b6d4',
+                        accent: '#f43f5e',
+                        dark: '#0f172a'
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        .gradient-text { background: linear-gradient(to right, #6366f1, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-dark text-slate-200 min-h-screen font-sans">
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-5 right-5 glass p-4 rounded-xl shadow-2xl translate-y-20 transition-all duration-300 z-50 flex items-center gap-3">
+        <div id="toast-icon" class="text-green-400">✅</div>
+        <div id="toast-msg">Sucesso!</div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col p-4">
+
+        <!-- AUTH PAGE -->
+        <section id="page-auth" class="page active flex-1 flex flex-col justify-center">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold gradient-text">Racha Contas</h1>
+                <p class="text-slate-400 mt-2">Gestão de despesas inteligente</p>
+            </div>
+            <div class="glass p-6 rounded-2xl space-y-4">
+                <h2 class="text-xl font-semibold mb-4">Cadastro</h2>
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-slate-500 mb-1">Nome Completo</label>
+                    <input type="text" id="reg-nome" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-3 outline-none focus:border-primary transition" placeholder="Ex: João Silva">
+                </div>
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-slate-500 mb-1">E-mail</label>
+                    <input type="email" id="reg-email" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-3 outline-none focus:border-primary transition" placeholder="joao@email.com">
+                </div>
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-slate-500 mb-1">Chave Pix</label>
+                    <input type="text" id="reg-pix" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-3 outline-none focus:border-primary transition" placeholder="CPF, E-mail ou Aleatória">
+                </div>
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-slate-500 mb-1">Senha</label>
+                    <input type="password" id="reg-senha" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-3 outline-none focus:border-primary transition" placeholder="••••••••">
+                </div>
+                <button onclick="handleRegister()" class="w-full bg-primary hover:bg-indigo-600 p-4 rounded-xl font-bold transition-all transform active:scale-95 shadow-lg shadow-indigo-500/20">CRIAR CONTA</button>
+            </div>
+        </section>
+
+        <!-- DASHBOARD PAGE -->
+        <section id="page-dashboard" class="page flex-1">
+            <header class="flex justify-between items-center py-6">
+                <div>
+                    <p class="text-slate-500 text-sm">Olá,</p>
+                    <h3 id="user-name" class="font-bold text-lg text-white">Usuário</h3>
+                </div>
+                <button onclick="navigate('auth')" class="text-slate-500 hover:text-white transition">Sair</button>
+            </header>
+
+            <div class="glass p-5 rounded-2xl mb-6 bg-gradient-to-br from-slate-800 to-slate-900">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="font-semibold">Seus Grupos</h4>
+                    <button onclick="openNewGroupModal()" class="bg-primary/20 text-primary px-3 py-1 rounded-full text-xs font-bold hover:bg-primary hover:text-white transition">+ NOVO</button>
+                </div>
+                <div id="groups-list" class="space-y-3">
+                    <!-- Grupos aqui -->
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-2xl">
+                <h4 class="font-semibold mb-4">Resumo Financeiro</h4>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-slate-900/50 p-4 rounded-xl">
+                        <p class="text-slate-500 text-[10px] uppercase">Gasto Total</p>
+                        <p id="total-geral" class="text-xl font-bold">R$ 0,00</p>
+                    </div>
+                    <div class="bg-slate-900/50 p-4 rounded-xl">
+                        <p class="text-slate-500 text-[10px] uppercase">Sua Parte</p>
+                        <p id="total-user" class="text-xl font-bold text-secondary">R$ 0,00</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GROUP DETAIL PAGE -->
+        <section id="page-group-detail" class="page flex-1">
+            <nav class="py-6 flex items-center gap-4">
+                <button onclick="navigate('dashboard')" class="bg-slate-800 p-2 rounded-full hover:bg-slate-700 transition">⬅️</button>
+                <h3 id="detail-group-name" class="font-bold text-xl">Nome do Grupo</h3>
+                <span id="detail-group-status" class="ml-auto text-[10px] px-2 py-1 rounded-full font-bold uppercase tracking-widest">Aberto</span>
+            </nav>
+
+            <!-- ABA COLETA -->
+            <div id="section-coleta" class="space-y-4">
+                <div class="glass p-5 rounded-2xl">
+                    <h4 class="font-semibold mb-4 flex items-center gap-2">📥 Coleta de Contas</h4>
+                    <div class="space-y-3">
+                        <input type="text" id="expense-desc" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-3 text-sm outline-none" placeholder="Descrição (ex: Pizza)">
+                        <input type="number" id="expense-value" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-3 text-sm outline-none" placeholder="Valor (R$)">
+                        <button onclick="addExpense()" class="w-full bg-secondary hover:bg-cyan-600 p-3 rounded-xl font-bold text-sm transition">ADICIONAR CONTA</button>
+                    </div>
+                </div>
+
+                <div class="glass p-5 rounded-2xl">
+                    <h4 class="font-semibold mb-2">Contas Adicionadas</h4>
+                    <div id="expense-history" class="space-y-2 text-sm">
+                        <!-- Histórico -->
+                    </div>
+                </div>
+
+                <button onclick="finishColeta()" class="w-full bg-accent hover:bg-rose-600 p-4 rounded-xl font-bold text-white transition shadow-lg shadow-rose-500/20 mt-4">ENCERRAR E CALCULAR</button>
+            </div>
+
+            <!-- ABA PAGAMENTO -->
+            <div id="section-pagamento" class="hidden space-y-4">
+                <div class="glass p-5 rounded-2xl bg-indigo-500/10 border-indigo-500/20">
+                    <h4 class="font-semibold text-indigo-400 mb-4 flex items-center gap-2">💸 Fase de Pagamento</h4>
+                    <div id="settlement-list" class="space-y-4">
+                        <!-- Liquidação -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- SCRIPT PRINCIPAL -->
+    <script>
+        // --- DATA LAYER ---
+        let state = {
+            currentUser: null,
+            groups: [
+                { id: 1, name: 'Viagem Natal', status: 'Aberto', total: 0, members: 4, expenses: [] }
+            ],
+            activeGroup: null
+        };
+
+        // --- NAVIGATION ---
+        function navigate(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + page).classList.add('active');
+            if (page === 'dashboard') renderDashboard();
+        }
+
+        // --- TOAST ---
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            document.getElementById('toast-msg').innerText = msg;
+            icon.innerText = isError ? '❌' : '✅';
+            toast.classList.remove('translate-y-20');
+            setTimeout(() => toast.classList.add('translate-y-20'), 3000);
+        }
+
+        // --- AUTH ---
+        function handleRegister() {
+            const name = document.getElementById('reg-nome').value;
+            const email = document.getElementById('reg-email').value;
+            const pix = document.getElementById('reg-pix').value;
+            const pass = document.getElementById('reg-senha').value;
+
+            if (!name || !email || !pix || !pass) return showToast('Preencha todos os campos', true);
+            
+            // Simulação de validação da Etapa 1
+            if (pass.length < 8) return showToast('Senha muito curta', true);
+
+            state.currentUser = { name, email, pix };
+            document.getElementById('user-name').innerText = name;
+            showToast('Bem-vindo, ' + name.split(' ')[0] + '!');
+            navigate('dashboard');
+        }
+
+        // --- DASHBOARD ---
+        function renderDashboard() {
+            const list = document.getElementById('groups-list');
+            list.innerHTML = '';
+            
+            let totalGeral = 0;
+
+            state.groups.forEach(g => {
+                totalGeral += g.total;
+                const card = document.createElement('div');
+                card.className = 'bg-slate-800/50 p-4 rounded-xl border border-slate-700/50 cursor-pointer hover:border-primary transition group';
+                card.onclick = () => openGroup(g.id);
+                card.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h5 class="font-bold group-hover:text-primary transition">${g.name}</h5>
+                            <p class="text-[10px] text-slate-500 uppercase font-semibold">${g.status} • ${g.members} membros</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm font-bold">R$ ${g.total.toFixed(2)}</p>
+                            <p class="text-[10px] text-slate-500">Sua parte: R$ ${(g.total/g.members).toFixed(2)}</p>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+
+            document.getElementById('total-geral').innerText = `R$ ${totalGeral.toFixed(2)}`;
+            document.getElementById('total-user').innerText = `R$ ${(totalGeral/4).toFixed(2)}`;
+        }
+
+        // --- GROUP DETAILS ---
+        function openGroup(id) {
+            const group = state.groups.find(g => g.id === id);
+            state.activeGroup = group;
+            
+            document.getElementById('detail-group-name').innerText = group.name;
+            const statusEl = document.getElementById('detail-group-status');
+            statusEl.innerText = group.status;
+            statusEl.className = `ml-auto text-[10px] px-2 py-1 rounded-full font-bold uppercase tracking-widest ${group.status === 'Aberto' ? 'bg-green-500/20 text-green-400' : 'bg-indigo-500/20 text-indigo-400'}`;
+
+            if (group.status === 'Aberto') {
+                document.getElementById('section-coleta').classList.remove('hidden');
+                document.getElementById('section-pagamento').classList.add('hidden');
+                renderExpenses();
+            } else {
+                document.getElementById('section-coleta').classList.add('hidden');
+                document.getElementById('section-pagamento').classList.remove('hidden');
+                renderSettlement();
+            }
+
+            navigate('group-detail');
+        }
+
+        function addExpense() {
+            const desc = document.getElementById('expense-desc').value;
+            const val = parseFloat(document.getElementById('expense-value').value);
+
+            if (!desc || isNaN(val)) return showToast('Valores inválidos', true);
+
+            state.activeGroup.expenses.push({ desc, val, user: state.currentUser.name });
+            state.activeGroup.total += val;
+            
+            document.getElementById('expense-desc').value = '';
+            document.getElementById('expense-value').value = '';
+            
+            showToast('Conta adicionada!');
+            renderExpenses();
+        }
+
+        function renderExpenses() {
+            const hist = document.getElementById('expense-history');
+            hist.innerHTML = '';
+            state.activeGroup.expenses.forEach(e => {
+                hist.innerHTML += `<div class="flex justify-between border-b border-slate-800 pb-2"><span>${e.desc}</span><span class="font-bold">R$ ${e.val.toFixed(2)}</span></div>`;
+            });
+        }
+
+        function finishColeta() {
+            state.activeGroup.status = 'Pagamento';
+            openGroup(state.activeGroup.id);
+            showToast('Fase de Pagamento Iniciada!');
+        }
+
+        function renderSettlement() {
+            const list = document.getElementById('settlement-list');
+            list.innerHTML = '';
+            
+            const share = state.activeGroup.total / state.activeGroup.members;
+            
+            // Simulação de dívida do usuário atual (simplificado para o MVP)
+            const card = document.createElement('div');
+            card.className = 'space-y-3';
+            card.innerHTML = `
+                <div class="bg-slate-900/50 p-4 rounded-xl">
+                    <p class="text-xs text-slate-400">Você deve para</p>
+                    <p class="font-bold text-white text-lg">Organizador XP</p>
+                    <p class="text-primary font-bold text-xl mt-1">R$ ${share.toFixed(2)}</p>
+                    
+                    <div class="mt-4 flex gap-2">
+                        <button onclick="copyPix()" class="flex-1 bg-slate-800 text-xs py-2 rounded-lg hover:bg-slate-700 transition">Copiar Pix</button>
+                        <button onclick="confirmPayment(this)" class="flex-1 bg-primary text-xs py-2 rounded-lg hover:bg-indigo-500 transition">Paguei</button>
+                    </div>
+                </div>
+            `;
+            list.appendChild(card);
+        }
+
+        function copyPix() {
+            navigator.clipboard.writeText('pix-simulado-xp-2024');
+            showToast('Chave Pix copiada!');
+        }
+
+        function confirmPayment(btn) {
+            btn.innerText = 'Aguardando Confirmação...';
+            btn.disabled = true;
+            btn.className = 'flex-1 bg-green-500/20 text-green-400 text-xs py-2 rounded-lg';
+            setTimeout(() => {
+                showToast('Pagamento confirmado pelo recebedor!');
+                btn.innerText = 'Liquidado ✅';
+            }, 2000);
+        }
+
+        function openNewGroupModal() {
+            const name = prompt('Nome do Grupo:');
+            if (name) {
+                state.groups.push({ id: Date.now(), name, status: 'Aberto', total: 0, members: 4, expenses: [] });
+                renderDashboard();
+            }
+        }
+    </script>
+</body>
+</html>
